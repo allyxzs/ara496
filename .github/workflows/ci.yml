@@ -1,0 +1,22 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+      - name: Testes
+        run: |
+          chmod +x run.sh
+          go vet ./...
+          go test ./...
+      - name: Demo determinística e gráfico byte a byte
+        run: |
+          go run . demo > /tmp/demo1.txt
+          go run . demo > /tmp/demo2.txt
+          diff /tmp/demo1.txt /tmp/demo2.txt
+          go run . grafico /tmp/grafico.svg
+          diff assets/grafico.svg /tmp/grafico.svg
