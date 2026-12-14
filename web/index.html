@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARA 496 · Analista de Logs — sala de escuta</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: #d8e6d2;
+    font-family: "DejaVu Sans Mono", ui-monospace, Menlo, Consolas, monospace;
+    background:
+      radial-gradient(900px 500px at 50% -10%, #2a3324 0%, transparent 60%),
+      repeating-linear-gradient(90deg, #171b15 0 118px, #141812 118px 120px),
+      #141812;
+    padding: 26px 18px 40px;
+  }
+  .sala { max-width: 1060px; margin: 0 auto; }
+  header { display: flex; align-items: flex-end; gap: 18px; flex-wrap: wrap; }
+  .placa {
+    background: linear-gradient(180deg, #3b4234, #2c3327); border: 1px solid #59634e;
+    border-radius: 6px; padding: 10px 18px 12px; box-shadow: 0 3px 0 #0c0f0a, inset 0 1px 0 #6b775c;
+  }
+  .placa h1 { margin: 0; font-size: 24px; letter-spacing: .06em; color: #eef5e6; }
+  .placa h1 b { color: #ffd75e; font-weight: 700; }
+  .placa p { margin: 3px 0 0; font-size: 12.5px; color: #a9bda0; }
+  .aviso-privacidade { font-size: 12px; color: #8fae94; margin-left: auto; text-align: right; }
+  .aviso-privacidade .led { display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+    background: #57ff8a; box-shadow: 0 0 8px #57ff8a; vertical-align: -1px; margin-right: 6px; }
+
+  /* ===== o osciloscópio ===== */
+  .bancada {
+    margin-top: 20px; display: grid; grid-template-columns: 1fr 196px; gap: 0;
+    background: linear-gradient(180deg, #454e3c, #333b2d 55%, #2a3125);
+    border: 1px solid #5c6850; border-radius: 18px; padding: 22px;
+    box-shadow: 0 14px 34px rgba(0,0,0,.55), inset 0 1px 0 #707d60;
+  }
+  .moldura-tela {
+    position: relative; background: #1c211a; border-radius: 34px; padding: 18px;
+    box-shadow: inset 0 0 0 2px #11150f, inset 0 6px 18px rgba(0,0,0,.8);
+  }
+  .tela {
+    position: relative; border-radius: 26px; overflow: hidden;
+    background: radial-gradient(120% 130% at 50% 40%, #12351b 0%, #0a1f10 55%, #051207 100%);
+    box-shadow: inset 0 0 60px rgba(0,0,0,.75);
+  }
+  .tela canvas { display: block; width: 100%; height: auto; }
+  .tela::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 2px, transparent 2px 4px); }
+  .parafuso { position: absolute; width: 13px; height: 13px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #c9d2bd, #6d7861 60%, #454e3c);
+    box-shadow: 0 1px 2px rgba(0,0,0,.6); }
+  .parafuso::after { content: ""; position: absolute; left: 1px; right: 1px; top: 5.5px; height: 2px;
+    background: #39412f; transform: rotate(38deg); }
+  .p-tl { top: 9px; left: 9px; } .p-tr { top: 9px; right: 9px; }
+  .p-bl { bottom: 9px; left: 9px; } .p-br { bottom: 9px; right: 9px; }
+  .etiqueta-tela { display: flex; justify-content: space-between; margin-top: 10px;
+    font-size: 11px; letter-spacing: .14em; color: #a9bda0; text-transform: uppercase; }
+  .etiqueta-tela strong { color: #ffd75e; letter-spacing: .05em; text-transform: none; }
+
+  /* ===== painel de botões giratórios ===== */
+  .painel { padding: 6px 4px 0 22px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .fones { width: 104px; }
+  .botao-giratorio { text-align: center; }
+  .knob {
+    width: 74px; height: 74px; border-radius: 50%; margin: 0 auto; cursor: pointer; position: relative;
+    background:
+      repeating-conic-gradient(#59634e 0 6deg, #39412f 6deg 12deg);
+    box-shadow: 0 5px 10px rgba(0,0,0,.55), inset 0 2px 3px rgba(255,255,255,.25);
+    border: 2px solid #232a1e;
+  }
+  .knob .miolo { position: absolute; inset: 11px; border-radius: 50%;
+    background: radial-gradient(circle at 38% 32%, #6b775c, #39412f 70%);
+    transition: transform .35s cubic-bezier(.3,1.4,.5,1); }
+  .knob .risco { position: absolute; left: 50%; top: 3px; width: 4px; height: 17px; margin-left: -2px;
+    background: #ffd75e; border-radius: 2px; box-shadow: 0 0 5px rgba(255,215,94,.8); }
+  .botao-giratorio label { display: block; margin-top: 7px; font-size: 10.5px;
+    letter-spacing: .16em; text-transform: uppercase; color: #c3d4b8; }
+  .botao-giratorio output { font-size: 13px; color: #57ff8a; }
+  .vu { width: 150px; background: #efe6c8; border-radius: 8px 8px 4px 4px; padding: 6px 8px 2px;
+    box-shadow: inset 0 0 0 2px #b8ab7e, 0 3px 6px rgba(0,0,0,.4); }
+  .vu svg { display: block; width: 100%; }
+  .vu .legenda { text-align: center; font-size: 9.5px; letter-spacing: .2em; color: #6b5f36; padding-bottom: 3px; }
+
+  /* ===== fita / entrada ===== */
+  .mesa { margin-top: 20px; display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; }
+  .cartao { background: #1e241c; border: 1px solid #3d4a3a; border-radius: 10px; padding: 16px 18px;
+    box-shadow: 0 6px 16px rgba(0,0,0,.4); }
+  .cartao h2 { margin: 0 0 10px; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: #ffd75e; }
+  textarea { width: 100%; height: 118px; resize: vertical; background: #0d140e; color: #b9f4c6;
+    border: 1px solid #2c4a33; border-radius: 6px; padding: 10px; font: inherit; font-size: 12px; }
+  textarea:focus { outline: 2px solid #57ff8a; outline-offset: 1px; }
+  .acoes { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+  button, .arquivo {
+    font: inherit; font-size: 13px; cursor: pointer; border-radius: 6px; padding: 9px 16px;
+    border: 1px solid #59634e; background: linear-gradient(180deg, #4a5440, #39412f); color: #eef5e6;
+    box-shadow: 0 3px 0 #141812;
+  }
+  button:active, .arquivo:active { transform: translateY(2px); box-shadow: 0 1px 0 #141812; }
+  button.ouvir { background: linear-gradient(180deg, #2e7d46, #1d5c31); border-color: #57ff8a; }
+  input[type=file] { display: none; }
+  #recado { font-size: 12.5px; color: #e8a33d; min-height: 1.2em; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  td { padding: 4px 2px; border-bottom: 1px dotted #39412f; }
+  td:last-child { text-align: right; color: #57ff8a; }
+  .canais { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; }
+  .canal { background: #1e241c; border: 1px solid #3d4a3a; border-top: 4px solid #57ff8a;
+    border-radius: 8px; padding: 12px 14px; }
+  .canal.ambar { border-top-color: #e8a33d; } .canal.vermelho { border-top-color: #ff6b5e; }
+  .canal.amarelo { border-top-color: #ffd75e; }
+  .canal .rotulo { font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: #a9bda0; }
+  .canal .valor { font-size: 27px; color: #eef5e6; margin-top: 2px; }
+  .canal .detalhe { font-size: 12px; color: #8fae94; }
+  footer { margin-top: 22px; font-size: 12px; color: #71856c; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 820px) {
+    .bancada, .mesa { grid-template-columns: 1fr; }
+    .painel { flex-direction: row; flex-wrap: wrap; justify-content: center; padding: 18px 0 0; }
+    .canais { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="sala">
+  <header>
+    <div class="placa">
+      <h1><b>ARA 496</b> · Analista de Logs</h1>
+      <p>ouça o que seus logs estão tentando dizer</p>
+    </div>
+    <div class="aviso-privacidade"><span class="led"></span>sala fechada: 127.0.0.1:4960<br>o arquivo nunca sai desta máquina</div>
+  </header>
+
+  <section class="bancada" aria-label="Osciloscópio do tráfego">
+    <div>
+      <div class="moldura-tela">
+        <span class="parafuso p-tl"></span><span class="parafuso p-tr"></span>
+        <span class="parafuso p-bl"></span><span class="parafuso p-br"></span>
+        <div class="tela"><canvas id="onda" width="760" height="330"></canvas></div>
+      </div>
+      <div class="etiqueta-tela"><span>canal 1 · eventos</span><strong id="leitura-pico">—</strong><span>canal 2 · erros (âmbar)</span></div>
+    </div>
+    <div class="painel">
+      <svg class="fones" viewBox="0 0 120 104" role="img" aria-label="Fones de ouvido pendurados">
+        <path d="M14 78 V54 a46 40 0 0 1 92 0 V78" fill="none" stroke="#232a1e" stroke-width="9" stroke-linecap="round"/>
+        <path d="M14 78 V54 a46 40 0 0 1 92 0 V78" fill="none" stroke="#59634e" stroke-width="4" stroke-linecap="round"/>
+        <rect x="4" y="70" width="22" height="30" rx="9" fill="#39412f" stroke="#141812" stroke-width="2"/>
+        <rect x="94" y="70" width="22" height="30" rx="9" fill="#39412f" stroke="#141812" stroke-width="2"/>
+        <rect x="10" y="77" width="10" height="16" rx="5" fill="#57ff8a" opacity=".55"/>
+        <rect x="100" y="77" width="10" height="16" rx="5" fill="#57ff8a" opacity=".55"/>
+        <path d="M105 100 q6 4 0 4" fill="none" stroke="#232a1e" stroke-width="3"/>
+      </svg>
+      <div class="vu">
+        <svg viewBox="0 0 140 62">
+          <path d="M10 56 A62 62 0 0 1 130 56" fill="none" stroke="#8a7c4c" stroke-width="2"/>
+          <g stroke="#6b5f36" stroke-width="2">
+            <line x1="18" y1="42" x2="26" y2="46"/><line x1="42" y1="22" x2="47" y2="29"/>
+            <line x1="70" y1="14" x2="70" y2="22"/><line x1="98" y1="22" x2="93" y2="29"/>
+          </g>
+          <line x1="112" y1="34" x2="104" y2="40" stroke="#c23b2e" stroke-width="3"/>
+          <line id="agulha" x1="70" y1="56" x2="34" y2="24" stroke="#c23b2e" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="70" cy="56" r="4" fill="#39412f"/>
+        </svg>
+        <div class="legenda">TAXA DE ERRO</div>
+      </div>
+      <div class="botao-giratorio">
+        <div class="knob" id="knob-sensibilidade" role="button" tabindex="0" aria-label="Sensibilidade de pico, clique para girar">
+          <div class="miolo" id="miolo-sensibilidade"><div class="risco"></div></div>
+        </div>
+        <label for="knob-sensibilidade">sensibilidade</label>
+        <output id="valor-sensibilidade">2,0× a média</output>
+      </div>
+      <div class="botao-giratorio">
+        <div class="knob" id="knob-varredura" role="button" tabindex="0" aria-label="Repetir a varredura da tela">
+          <div class="miolo" id="miolo-varredura"><div class="risco"></div></div>
+        </div>
+        <label for="knob-varredura">varredura</label>
+        <output>repetir</output>
+      </div>
+    </div>
+  </section>
+
+  <section class="canais" aria-label="Resumo da análise">
+    <div class="canal"><div class="rotulo">linhas ouvidas</div><div class="valor" id="c-linhas">—</div><div class="detalhe" id="c-linhas-d"></div></div>
+    <div class="canal vermelho"><div class="rotulo">erros</div><div class="valor" id="c-erros">—</div><div class="detalhe" id="c-erros-d"></div></div>
+    <div class="canal amarelo"><div class="rotulo">pico</div><div class="valor" id="c-pico">—</div><div class="detalhe" id="c-pico-d"></div></div>
+    <div class="canal ambar"><div class="rotulo">picos detectados</div><div class="valor" id="c-picos">—</div><div class="detalhe" id="c-picos-d"></div></div>
+  </section>
+
+  <section class="mesa">
+    <div class="cartao">
+      <h2>Fita de entrada — cole um log ou abra um arquivo</h2>
+      <textarea id="entrada" spellcheck="false" placeholder="192.168.0.14 - - [14/Dec/2026:09:37:12 -0300] &quot;GET / HTTP/1.1&quot; 200 2314&#10;Dec 14 09:37:40 servidor app[1204]: ERROR: fila cheia&#10;{&quot;time&quot;:&quot;2026-12-14T09:37:55-03:00&quot;,&quot;level&quot;:&quot;error&quot;,&quot;msg&quot;:&quot;timeout&quot;}"></textarea>
+      <div class="acoes">
+        <button class="ouvir" id="btn-ouvir">▶ ouvir este log</button>
+        <label class="arquivo">abrir arquivo…<input type="file" id="arquivo"></label>
+        <button id="btn-demo">voltar à demo</button>
+      </div>
+      <p id="recado"></p>
+    </div>
+    <div class="cartao">
+      <h2>Quem mais falou</h2>
+      <table id="tabela-ips"><tbody></tbody></table>
+      <h2 style="margin-top:16px">Caminhos mais pedidos</h2>
+      <table id="tabela-caminhos"><tbody></tbody></table>
+      <h2 style="margin-top:16px">Formatos reconhecidos</h2>
+      <table id="tabela-formatos"><tbody></tbody></table>
+    </div>
+  </section>
+
+  <footer>
+    <span>ARA 496 · Go, só biblioteca padrão · Apache/Nginx, syslog e JSON por linha</span>
+    <span>API: GET /api/demo · POST /api/analise · GET /api/saude</span>
+  </footer>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+let relatorio = null, sensibilidade = 2, anguloSens = 0, anguloVar = 0, inicioVarredura = 0;
+const sensibilidades = [1.5, 2, 2.5, 3];
+
+function desenhar(progresso) {
+  const cv = $("onda"), ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height, x0 = 46, x1 = W - 26, y0 = 34, y1 = H - 44;
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = "rgba(87,255,138,.16)"; ctx.lineWidth = 1;
+  for (let i = 0; i <= 10; i++) { const x = x0 + i * (x1 - x0) / 10;
+    ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke(); }
+  for (let i = 0; i <= 5; i++) { const y = y0 + i * (y1 - y0) / 5;
+    ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke(); }
+  if (!relatorio || !relatorio.linha_do_tempo.length) {
+    ctx.fillStyle = "#57ff8a"; ctx.font = "16px monospace";
+    ctx.fillText("sem sinal — cole um log e aperte ouvir", x0 + 30, H / 2); return;
+  }
+  const pontos = relatorio.linha_do_tempo;
+  const maximo = Math.max(1, ...pontos.map(p => p.total));
+  const px = i => pontos.length === 1 ? x0 : x0 + i * (x1 - x0) / (pontos.length - 1);
+  const py = v => y1 - v / maximo * (y1 - y0);
+  const limite = Math.max(1, Math.floor(pontos.length * progresso));
+  // barras de erro
+  const larg = Math.max(2, (x1 - x0) / pontos.length * 0.7);
+  ctx.fillStyle = "rgba(232,163,61,.85)";
+  pontos.slice(0, limite).forEach((p, i) => {
+    if (p.erros) ctx.fillRect(px(i) - larg / 2, py(p.erros), larg, y1 - py(p.erros));
+  });
+  // linha da média e limiar de pico
+  ctx.setLineDash([5, 5]); ctx.strokeStyle = "rgba(255,215,94,.45)";
+  ctx.beginPath(); ctx.moveTo(x0, py(relatorio.media_por_balde * sensibilidade));
+  ctx.lineTo(x1, py(relatorio.media_por_balde * sensibilidade)); ctx.stroke();
+  ctx.setLineDash([]);
+  // forma de onda com brilho de fósforo
+  ctx.strokeStyle = "#57ff8a"; ctx.lineWidth = 2.5;
+  ctx.shadowColor = "#57ff8a"; ctx.shadowBlur = 9;
+  ctx.beginPath();
+  pontos.slice(0, limite).forEach((p, i) => i ? ctx.lineTo(px(i), py(p.total)) : ctx.moveTo(px(i), py(p.total)));
+  ctx.stroke(); ctx.shadowBlur = 0;
+  // ponto de varredura
+  const i = limite - 1;
+  ctx.fillStyle = "#d6ffe0"; ctx.beginPath(); ctx.arc(px(i), py(pontos[i].total), 4, 0, 7); ctx.fill();
+  // marcador do pico
+  const ip = pontos.findIndex(p => p.rotulo === relatorio.pico.rotulo && p.total === relatorio.pico.total);
+  if (ip >= 0 && ip < limite) {
+    ctx.strokeStyle = "#ffd75e"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(px(ip), py(pontos[ip].total), 8, 0, 7); ctx.stroke();
+    ctx.fillStyle = "#ffd75e"; ctx.font = "13px monospace"; ctx.textAlign = "center";
+    ctx.fillText("pico " + relatorio.pico.rotulo + " · " + relatorio.pico.total, px(ip), py(pontos[ip].total) - 16);
+  }
+  ctx.fillStyle = "rgba(169,189,160,.9)"; ctx.font = "12px monospace";
+  [0, Math.floor(pontos.length / 2), pontos.length - 1].forEach(i => {
+    ctx.textAlign = "center"; ctx.fillText(pontos[i].rotulo, px(i), H - 18);
+  });
+  ctx.textAlign = "left"; ctx.fillText(String(maximo), 8, y0 + 4);
+}
+
+function varrer() {
+  inicioVarredura = performance.now();
+  const passo = agora => {
+    const p = Math.min(1, (agora - inicioVarredura) / 1400);
+    desenhar(p);
+    if (p < 1) requestAnimationFrame(passo);
+  };
+  requestAnimationFrame(passo);
+}
+
+function preencherTabela(id, lista) {
+  $(id).querySelector("tbody").innerHTML = lista.length
+    ? lista.map(c => "<tr><td></td><td>" + c.total + "</td></tr>").join("")
+    : "<tr><td>—</td><td></td></tr>";
+  [...$(id).querySelectorAll("td:first-child")].forEach((td, i) => {
+    if (lista[i]) td.textContent = lista[i].chave;
+  });
+}
+
+function mostrar(r) {
+  relatorio = r;
+  $("c-linhas").textContent = r.interpretadas;
+  $("c-linhas-d").textContent = r.ignoradas + " ignorada(s) de " + r.total_linhas;
+  $("c-erros").textContent = r.erros;
+  $("c-erros-d").textContent = r.taxa_erro_percentual.toFixed(2).replace(".", ",") + "% · " + r.avisos + " avisos";
+  $("c-pico").textContent = r.pico.rotulo || "—";
+  $("c-pico-d").textContent = r.pico.total + " eventos · " + r.fator_pico.toFixed(2).replace(".", ",") + "× a média";
+  atualizarPicos();
+  $("leitura-pico").textContent = r.primeiro_evento
+    ? r.primeiro_evento + " → " + r.ultimo_evento + " (balde: " + r.unidade_tempo + ")" : "sem timestamps";
+  preencherTabela("tabela-ips", r.top_ips.slice(0, 6));
+  preencherTabela("tabela-caminhos", r.top_caminhos.slice(0, 5));
+  preencherTabela("tabela-formatos", r.formatos);
+  // agulha do VU: 0% à esquerda, 25%+ no vermelho
+  const fracao = Math.min(1, r.taxa_erro_percentual / 25);
+  const ang = Math.PI * (0.82 - fracao * 0.64);
+  const agulha = $("agulha");
+  agulha.setAttribute("x2", 70 + 44 * Math.cos(ang));
+  agulha.setAttribute("y2", 56 - 44 * Math.sin(ang));
+  varrer();
+}
+
+function atualizarPicos() {
+  if (!relatorio) return;
+  const limiar = sensibilidade * relatorio.media_por_balde;
+  const picos = relatorio.linha_do_tempo.filter(p => p.total >= limiar && p.total > 0);
+  $("c-picos").textContent = picos.length;
+  $("c-picos-d").textContent = picos.map(p => p.rotulo).join(", ") || "nenhum acima do limiar";
+}
+
+async function carregarDemo() {
+  const resp = await fetch("/api/demo");
+  mostrar(await resp.json());
+  $("recado").textContent = "";
+}
+
+$("btn-demo").addEventListener("click", carregarDemo);
+$("btn-ouvir").addEventListener("click", async () => {
+  const texto = $("entrada").value;
+  if (!texto.trim()) { $("recado").textContent = "cole um log primeiro — ou abra um arquivo."; return; }
+  const resp = await fetch("/api/analise", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ texto, sensibilidade })
+  });
+  const dados = await resp.json();
+  if (!resp.ok) { $("recado").textContent = dados.erro || "algo deu errado"; return; }
+  $("recado").textContent = "";
+  mostrar(dados);
+});
+$("arquivo").addEventListener("change", ev => {
+  const arq = ev.target.files[0];
+  if (!arq) return;
+  arq.text().then(t => { $("entrada").value = t; $("btn-ouvir").click(); });
+});
+function girarSensibilidade() {
+  const i = (sensibilidades.indexOf(sensibilidade) + 1) % sensibilidades.length;
+  sensibilidade = sensibilidades[i];
+  anguloSens += 45;
+  $("miolo-sensibilidade").style.transform = "rotate(" + anguloSens + "deg)";
+  $("valor-sensibilidade").textContent = sensibilidade.toFixed(1).replace(".", ",") + "× a média";
+  atualizarPicos(); desenhar(1);
+}
+$("knob-sensibilidade").addEventListener("click", girarSensibilidade);
+$("knob-sensibilidade").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") girarSensibilidade(); });
+function girarVarredura() {
+  anguloVar += 90;
+  $("miolo-varredura").style.transform = "rotate(" + anguloVar + "deg)";
+  varrer();
+}
+$("knob-varredura").addEventListener("click", girarVarredura);
+$("knob-varredura").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") girarVarredura(); });
+
+carregarDemo();
+</script>
+</body>
+</html>
