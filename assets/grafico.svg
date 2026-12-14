@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="460" viewBox="0 0 820 460">
+<rect width="820" height="460" fill="#101410"/>
+<rect x="46" y="66" width="758" height="318" rx="26" fill="#0a1a0e" stroke="#3d4a3a" stroke-width="3"/>
+<line x1="70.0" y1="90" x2="70.0" y2="360" stroke="#1d3a24" stroke-width="1"/>
+<line x1="158.8" y1="90" x2="158.8" y2="360" stroke="#1d3a24" stroke-width="1"/>
+<line x1="247.5" y1="90" x2="247.5" y2="360" stroke="#1d3a24" stroke-width="1"/>
+<line x1="336.2" y1="90" x2="336.2" y2="360" stroke="#1d3a24" stroke-width="1"/>
+<line x1="425.0" y1="90" x2="425.0" y2="360" stroke="#1d3a24" stroke-width="1"/>
+<line x1="513.8" y1="90" x2="513.8" y2="360" stroke="#1d3a24" stroke-width="1"/>
+<line x1="602.5" y1="90" x2="602.5" y2="360" stroke="#1d3a24" stroke-width="1"/>
+<line x1="691.2" y1="90" x2="691.2" y2="360" stroke="#1d3a24" stroke-width="1"/>
+<line x1="780.0" y1="90" x2="780.0" y2="360" stroke="#1d3a24" stroke-width="1"/>
+<line x1="70" y1="90.0" x2="780" y2="90.0" stroke="#1d3a24" stroke-width="1"/>
+<line x1="70" y1="157.5" x2="780" y2="157.5" stroke="#1d3a24" stroke-width="1"/>
+<line x1="70" y1="225.0" x2="780" y2="225.0" stroke="#1d3a24" stroke-width="1"/>
+<line x1="70" y1="292.5" x2="780" y2="292.5" stroke="#1d3a24" stroke-width="1"/>
+<line x1="70" y1="360.0" x2="780" y2="360.0" stroke="#1d3a24" stroke-width="1"/>
+<rect x="89.9" y="354.9" width="8.3" height="5.1" fill="#e8a33d" opacity="0.85"/>
+<rect x="126.0" y="354.9" width="8.3" height="5.1" fill="#e8a33d" opacity="0.85"/>
+<rect x="162.1" y="354.9" width="8.3" height="5.1" fill="#e8a33d" opacity="0.85"/>
+<rect x="198.2" y="354.9" width="8.3" height="5.1" fill="#e8a33d" opacity="0.85"/>
+<rect x="234.3" y="354.9" width="8.3" height="5.1" fill="#e8a33d" opacity="0.85"/>
+<rect x="270.4" y="354.9" width="8.3" height="5.1" fill="#e8a33d" opacity="0.85"/>
+<rect x="306.5" y="354.9" width="8.3" height="5.1" fill="#e8a33d" opacity="0.85"/>
+<rect x="342.6" y="354.9" width="8.3" height="5.1" fill="#e8a33d" opacity="0.85"/>
+<rect x="366.7" y="354.9" width="8.3" height="5.1" fill="#e8a33d" opacity="0.85"/>
+<rect x="414.8" y="354.9" width="8.3" height="5.1" fill="#e8a33d" opacity="0.85"/>
+<rect x="450.9" y="354.9" width="8.3" height="5.1" fill="#e8a33d" opacity="0.85"/>
+<rect x="475.0" y="354.9" width="8.3" height="5.1" fill="#e8a33d" opacity="0.85"/>
+<rect x="511.1" y="263.2" width="8.3" height="96.8" fill="#e8a33d" opacity="0.85"/>
+<rect x="523.1" y="293.8" width="8.3" height="66.2" fill="#e8a33d" opacity="0.85"/>
+<rect x="535.2" y="324.3" width="8.3" height="35.7" fill="#e8a33d" opacity="0.85"/>
+<rect x="559.2" y="354.9" width="8.3" height="5.1" fill="#e8a33d" opacity="0.85"/>
+<rect x="607.4" y="354.9" width="8.3" height="5.1" fill="#e8a33d" opacity="0.85"/>
+<rect x="643.5" y="354.9" width="8.3" height="5.1" fill="#e8a33d" opacity="0.85"/>
+<rect x="679.6" y="354.9" width="8.3" height="5.1" fill="#e8a33d" opacity="0.85"/>
+<rect x="691.6" y="354.9" width="8.3" height="5.1" fill="#e8a33d" opacity="0.85"/>
+<rect x="703.7" y="354.9" width="8.3" height="5.1" fill="#e8a33d" opacity="0.85"/>
+<rect x="739.8" y="354.9" width="8.3" height="5.1" fill="#e8a33d" opacity="0.85"/>
+<rect x="775.9" y="354.9" width="8.3" height="5.1" fill="#e8a33d" opacity="0.85"/>
+<polyline fill="none" stroke="#57ff8a" stroke-width="2.5" points="70.0,329.4 82.0,293.8 94.1,304.0 106.1,309.1 118.1,324.3 130.2,283.6 142.2,298.9 154.2,309.1 166.3,319.2 178.3,329.4 190.3,293.8 202.4,298.9 214.4,309.1 226.4,324.3 238.5,288.7 250.5,298.9 262.5,309.1 274.6,314.2 286.6,329.4 298.6,293.8 310.7,304.0 322.7,309.1 334.7,324.3 346.8,283.6 358.8,298.9 370.8,309.1 382.9,319.2 394.9,329.4 406.9,293.8 419.0,298.9 431.0,314.2 443.1,324.3 455.1,288.7 467.1,298.9 479.2,309.1 491.2,314.2 503.2,329.4 515.3,90.0 527.3,186.8 539.3,268.3 551.4,319.2 563.4,283.6 575.4,298.9 587.5,309.1 599.5,319.2 611.5,329.4 623.6,293.8 635.6,298.9 647.6,314.2 659.7,324.3 671.7,288.7 683.7,298.9 695.8,304.0 707.8,314.2 719.8,329.4 731.9,293.8 743.9,304.0 755.9,314.2 768.0,324.3 780.0,283.6"/>
+<circle cx="515.3" cy="90.0" r="5" fill="none" stroke="#ffd75e" stroke-width="2"/>
+<text x="515.3" y="76.0" fill="#ffd75e" font-family="monospace" font-size="13" text-anchor="middle">pico 09:37 · 53</text>
+<text x="70.0" y="382" fill="#8fae94" font-family="monospace" font-size="12" text-anchor="middle">09:00</text>
+<text x="431.0" y="382" fill="#8fae94" font-family="monospace" font-size="12" text-anchor="middle">09:30</text>
+<text x="780.0" y="382" fill="#8fae94" font-family="monospace" font-size="12" text-anchor="middle">09:59</text>
+<text x="46" y="40" fill="#e8f2e4" font-family="monospace" font-size="22" font-weight="bold">ARA 496 · Analista de Logs</text>
+<text x="46" y="62" fill="#8fae94" font-family="monospace" font-size="13">forma de onda do tráfego por minuto · barras âmbar = erros</text>
+<text x="46" y="422" fill="#cfe3cf" font-family="monospace" font-size="14">687 linhas · 59 erros (8.59%) · pico 09:37 com 53 (4.63x a média)</text>
+<text x="46" y="444" fill="#8fae94" font-family="monospace" font-size="12">IP mais ativo 10.0.0.7 · caminho mais visto /api/pedidos · análise 100% local</text>
+</svg>
